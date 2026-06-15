@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>AdminFlow | Dashboard de Gestão</title>
+  <!-- Google Fonts para tipografia moderna -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 (icones gratuitos) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #f0f4fa 0%, #e6edf4 100%);
+      color: #1a2634;
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: all 0.2s ease;
+    }
+
+    /* Glassmorphism + blocos dinâmicos */
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
+    }
+
+    /* Cabeçalho com navegação complexa */
+    .admin-header {
+      background: rgba(18, 30, 46, 0.85);
+      backdrop-filter: blur(14px);
+      border-radius: 2rem;
+      padding: 0.8rem 2rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: transform 0.25s;
+    }
+
+    .admin-header:hover {
+      transform: translateY(-3px);
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      background: linear-gradient(135deg, #3b82f6, #9333ea);
+      width: 44px;
+      height: 44px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      box-shadow: 0 8px 14px rgba(59, 130, 246, 0.3);
+    }
+
+    .logo-text {
+      font-size: 1.7rem;
+      font-weight: 700;
+      background: linear-gradient(120deg, #ffffff, #cbd5e6);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.2rem;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.7rem 1.6rem;
+      border-radius: 3rem;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      color: #eef2ff;
+      backdrop-filter: blur(4px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-btn i {
+      margin-right: 8px;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(105deg, #ffffff22, #ffffff08);
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      color: white;
+    }
+
+    .nav-btn:hover:not(.active) {
+      background: rgba(255,255,255,0.2);
+      transform: scale(1.02);
+    }
+
+    /* Conteúdo principal com blocos dinâmicos */
+    .page {
+      display: none;
+      animation: fadeSlideUp 0.45s ease-out;
+    }
+
+    .page.active-page {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(18px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Blocos da home (cards com imagens online) */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.8rem;
+      margin-bottom: 2.8rem;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 2rem;
+      padding: 1.6rem;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255,255,255,0.6);
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-8px) scale(1.01);
+      background: rgba(255,255,255,0.85);
+      box-shadow: 0 28px 38px -14px rgba(0, 0, 0, 0.25);
+    }
+
+    .stat-icon {
+      background: linear-gradient(145deg, #2563eb, #1e40af);
+      width: 64px;
+      height: 64px;
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+    }
+
+    .stat-info h3 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .stat-info p {
+      font-weight: 500;
+      color: #2d3a4b;
+    }
+
+    /* Galeria de imagens online (blocos dinâmicos) */
+    .image-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .img-card {
+      background: white;
+      border-radius: 1.8rem;
+      overflow: hidden;
+      box-shadow: 0 15px 30px -15px rgba(0,0,0,0.2);
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+      cursor: pointer;
+    }
+
+    .img-card:hover {
+      transform: translateY(-12px) rotate(0.5deg);
+      box-shadow: 0 30px 40px -18px black;
+    }
+
+    .img-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      transition: transform 0.5s;
+    }
+
+    .img-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .img-caption {
+      padding: 1.2rem;
+      font-weight: 600;
+      background: #ffffffcc;
+      backdrop-filter: blur(4px);
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* Botões dinâmicos + áreas administrativas */
+    .dynamic-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      margin: 2rem 0 1rem;
+    }
+
+    .btn-dynamic {
+      background: linear-gradient(95deg, #1e293b, #0f172a);
+      border: none;
+      padding: 0.9rem 1.9rem;
+      border-radius: 3rem;
+      font-weight: 600;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 5px 0 #0b1120;
+      transform: translateY(-2px);
+    }
+
+    .btn-dynamic:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #0b1120;
+    }
+
+    .btn-dynamic:hover {
+      background: linear-gradient(95deg, #2d3b52, #1e293b);
+      letter-spacing: 0.3px;
+    }
+
+    /* área de mensagens */
+    .toast-msg {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: #0f172ad9;
+      backdrop-filter: blur(20px);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 60px;
+      font-weight: 500;
+      z-index: 1000;
+      transition: 0.2s;
+      border-left: 6px solid #3b82f6;
+      box-shadow: 0 12px 20px rgba(0,0,0,0.2);
+    }
+
+    /* Página de contato - formulário moderno */
+    .contact-wrapper {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      padding: 2.2rem;
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 1.5rem;
+      border: 1px solid #cbd5e1;
+      background: rgba(255,255,255,0.9);
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.3);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 2rem;
+      color: white;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-submit:hover {
+      transform: scale(0.98);
+      box-shadow: 0 12px 20px -8px #1e40af;
+    }
+
+    .admin-info {
+      margin-top: 2rem;
+      padding: 1rem;
+      background: #eef2ff80;
+      border-radius: 1.5rem;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3.5rem;
+      padding: 1.2rem;
+      color: #334155;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        padding: 1rem;
+      }
+      .nav-bar {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .stat-card {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header class="admin-header">
+    <div class="nav-bar">
+      <div class="logo-area">
+        <div class="logo-icon"><i class="fas fa-chart-line"></i></div>
+        <div class="logo-text">AdminFlow</div>
+      </div>
+      <div class="nav-links">
+        <button class="nav-btn active" id="btnHome"><i class="fas fa-tachometer-alt"></i> Home</button>
+        <button class="nav-btn" id="btnContact"><i class="fas fa-envelope"></i> Contato</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Página HOME (Dashboard Administrativo) -->
+  <div id="homePage" class="page active-page">
+    <!-- Blocos estatísticos dinâmicos (administração) -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-info">
+          <h3 id="userCount">1,284</h3>
+          <p>Usuários ativos</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-chart-simple"></i></div>
+        <div class="stat-info">
+          <h3 id="revenueCount">R$ 42.8k</h3>
+          <p>Receita mensal</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-tasks"></i></div>
+        <div class="stat-info">
+          <h3 id="tasksCount">147</h3>
+          <p>Tarefas pendentes</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Galeria com imagens online (preenchimento dinâmico) -->
+    <div style="margin: 0.5rem 0 0.8rem;">
+      <h2><i class="fas fa-image"></i> Insights Visuais</h2>
+      <p>Blocos dinâmicos com imagens de gestão e analytics</p>
+    </div>
+    <div class="image-gallery" id="imageGallery">
+      <!-- As imagens serão injetadas via JS, mas já deixamos estrutura de exemplo estática com imagens online gratuitas -->
+    </div>
+
+    <!-- Botões dinâmicos para ações administrativas -->
+    <div class="dynamic-buttons">
+      <button class="btn-dynamic" id="refreshStatsBtn"><i class="fas fa-sync-alt"></i> Atualizar métricas</button>
+      <button class="btn-dynamic" id="notifyBtn"><i class="fas fa-bell"></i> Notificar equipe</button>
+      <button class="btn-dynamic" id="exportBtn"><i class="fas fa-download"></i> Exportar relatório</button>
+    </div>
+    <div class="admin-info">
+      <i class="fas fa-shield-alt"></i> Área administrativa segura • Último acesso: <span id="lastAccess">hoje, 14:32</span>
+    </div>
+  </div>
+
+  <!-- Página CONTATO (Formulário administrativo) -->
+  <div id="contactPage" class="page">
+    <div class="contact-wrapper">
+      <h2><i class="fas fa-headset"></i> Central de Contato - Administração</h2>
+      <p style="margin-bottom: 1.8rem;">Envie uma mensagem diretamente para a gerência.</p>
+      <form id="adminContactForm">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Nome completo</label>
+          <input type="text" id="contactName" placeholder="Ex: Ana Silva" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-envelope"></i> E-mail institucional</label>
+          <input type="email" id="contactEmail" placeholder="admin@empresa.com" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-comment-dots"></i> Mensagem</label>
+          <textarea rows="4" id="contactMsg" placeholder="Detalhes sobre solicitação administrativa..." required></textarea>
+        </div>
+        <button type="submit" class="btn-submit"><i class="fas fa-paper-plane"></i> Enviar Contato</button>
+      </form>
+      <div class="admin-info" style="margin-top: 1.5rem;">
+        <i class="fas fa-clock"></i> Horário de atendimento: Seg-Sex, 9h às 18h
+      </div>
+    </div>
+  </div>
+  <footer>
+    <i class="fas fa-copyright"></i> AdminFlow - Sistema de Gestão • componentes dinâmicos e design complexo
+  </footer>
+</div>
+
+<script>
+  // --- DOM elements ---
+  const homePage = document.getElementById('homePage');
+  const contactPage = document.getElementById('contactPage');
+  const btnHome = document.getElementById('btnHome');
+  const btnContact = document.getElementById('btnContact');
+  const userCountSpan = document.getElementById('userCount');
+  const revenueSpan = document.getElementById('revenueCount');
+  const tasksSpan = document.getElementById('tasksCount');
+  const lastAccessSpan = document.getElementById('lastAccess');
+  const refreshBtn = document.getElementById('refreshStatsBtn');
+  const notifyBtn = document.getElementById('notifyBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const imageGalleryDiv = document.getElementById('imageGallery');
+  const contactForm = document.getElementById('adminContactForm');
+
+  // Função para exibir notificação flutuante (toast)
+  function showMessage(text, isError = false) {
+    const existingToast = document.querySelector('.toast-msg');
+    if(existingToast) existingToast.remove();
+    const toast = document.createElement('div');
+    toast.className = 'toast-msg';
+    toast.innerHTML = `<i class="fas ${isError ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i> ${text}`;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      setTimeout(() => toast.remove(), 300);
+    }, 2800);
+  }
+
+  // Navegação entre páginas
+  function setActivePage(pageId) {
+    homePage.classList.remove('active-page');
+    contactPage.classList.remove('active-page');
+    if(pageId === 'home') {
+      homePage.classList.add('active-page');
+      btnHome.classList.add('active');
+      btnContact.classList.remove('active');
+    } else {
+      contactPage.classList.add('active-page');
+      btnContact.classList.add('active');
+      btnHome.classList.remove('active');
+    }
+  }
+
+  btnHome.addEventListener('click', () => setActivePage('home'));
+  btnContact.addEventListener('click', () => setActivePage('contact'));
+
+  // --- Atualização dinâmica dos blocos estatísticos (simula API) ---
+  function updateStats() {
+    // valores randômicos realistas para demonstrar dinamismo
+    const newUsers = Math.floor(1200 + Math.random() * 400);
+    const newRevenue = (32 + Math.random() * 28).toFixed(1);
+    const newTasks = Math.floor(80 + Math.random() * 110);
+    userCountSpan.innerText = newUsers.toLocaleString();
+    revenueSpan.innerText = `R$ ${newRevenue}k`;
+    tasksSpan.innerText = newTasks;
+    // Atualizar horário de último acesso simbólico
+    const now = new Date();
+    const formattedTime = `${now.toLocaleDateString()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+    lastAccessSpan.innerText = formattedTime;
+    showMessage(`📊 Dados administrativos atualizados: ${newUsers} usuários, receita R$ ${newRevenue}k`, false);
+  }
+
+  // Botão refresh manual
+  if(refreshBtn) {
+    refreshBtn.addEventListener('click', () => {
+      updateStats();
+    });
+  }
+
+  // Botão notificar equipe (simulação)
+  if(notifyBtn) {
+    notifyBtn.addEventListener('click', () => {
+      showMessage("📢 Notificação enviada para todos os administradores via sistema.", false);
+    });
+  }
+
+  // Botão exportar relatório
+  if(exportBtn) {
+    exportBtn.addEventListener('click', () => {
+      showMessage("📄 Relatório gerado em PDF (simulação). Dashboard exportado com sucesso!", false);
+    });
+  }
+
+  // --- Galeria de imagens online (blocos com imagens gratuitas e legenda) ---
+  // As imagens serão de domínio público / placeholder utilizando picsum e também imagens temáticas de administração.
+  const imagesData = [
+    { src: "https://picsum.photos/id/20/400/250", alt: "Ambiente de escritório moderno", caption: "🖥️ Equipe administrativa em ação" },
+    { src: "https://picsum.photos/id/26/400/250", alt: "Análise de dados", caption: "📊 Dashboard e métricas corporativas" },
+    { src: "https://picsum.photos/id/0/400/250", alt: "Tecnologia e inovação", caption: "⚙️ Infraestrutura de TI e gestão" },
+    { src: "https://picsum.photos/id/106/400/250", alt: "Flores workspace", caption: "🌸 Criatividade nos processos administrativos" }
+  ];
+
+  function buildGallery() {
+    if(!imageGalleryDiv) return;
+    imageGalleryDiv.innerHTML = '';
+    imagesData.forEach(img => {
+      const card = document.createElement('div');
+      card.className = 'img-card';
+      card.innerHTML = `
+        <img src="${img.src}" alt="${img.alt}" loading="lazy">
+        <div class="img-caption">
+          <i class="fas fa-chart-line"></i> ${img.caption}
+        </div>
+      `;
+      // efeito dinâmico ao clicar no card
+      card.addEventListener('click', () => {
+        showMessage(`🖼️ Visualizando: ${img.caption} — imagem representativa da área de gestão.`, false);
+      });
+      imageGalleryDiv.appendChild(card);
+    });
+  }
+
+  // Gerar também botões extra para interação com blocos (exemplo)
+  function addExtraButtonEffects() {
+    const allImgCards = () => document.querySelectorAll('.img-card');
+    // já implementado
+  }
+
+  // Formulário de contato (validação + simulação de envio administrativo)
+  if(contactForm) {
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('contactName');
+      const emailInput = document.getElementById('contactEmail');
+      const msgInput = document.getElementById('contactMsg');
+      
+      let name = nameInput.value.trim();
+      let email = emailInput.value.trim();
+      let message = msgInput.value.trim();
+      
+      if(!name || !email || !message) {
+        showMessage("❌ Preencha todos os campos do formulário de contato.", true);
+        return;
+      }
+      if(!email.includes('@') || !email.includes('.')) {
+        showMessage("📧 E-mail inválido. Por favor informe um e-mail válido.", true);
+        return;
+      }
+      // Simula envio com sucesso
+      showMessage(`✅ Olá ${name}, sua mensagem foi enviada à administração! Em breve responderemos para ${email}.`, false);
+      // Limpa campos
+      nameInput.value = '';
+      emailInput.value = '';
+      msgInput.value = '';
+      // Salva no localStorage apenas para demonstração (opcional)
+      console.log(`[CONTATO ADMIN] Nome: ${name}, Email: ${email}, Msg: ${message}`);
+    });
+  }
+
+  // Animação extra: Ao carregar a página, atualizar dados com valores dinâmicos iniciais diferentes dos estáticos
+  function initialRandomStats() {
+    const startUsers = Math.floor(1180 + Math.random() * 300);
+    const startRevenue = (38 + Math.random() * 15).toFixed(1);
+    const startTasks = Math.floor(90 + Math.random() * 100);
+    userCountSpan.innerText = startUsers.toLocaleString();
+    revenueSpan.innerText = `R$ ${startRevenue}k`;
+    tasksSpan.innerText = startTasks;
+    const now = new Date();
+    lastAccessSpan.innerText = `${now.toLocaleDateString()} ${now.getHours()}:${now.getMinutes().toString().padStart(2,'0')}`;
+  }
+
+  // Adicionar também um efeito dinâmico de hover global e mais interatividade com relógio
+  function addClockSimulation() {
+    // apenas para demonstrar dinamismo, podemos inserir um relógio no footer mas é opcional
+    const footer = document.querySelector('footer');
+    if(footer && !footer.querySelector('.live-clock')) {
+      const clockSpan = document.createElement('span');
+      clockSpan.style.marginLeft = '12px';
+      clockSpan.style.fontWeight = '300';
+      clockSpan.className = 'live-clock';
+      footer.appendChild(clockSpan);
+      setInterval(() => {
+        const d = new Date();
+        clockSpan.innerHTML = `🕒 ${d.toLocaleTimeString()}`;
+      }, 1000);
+    }
+  }
+
+  // Inicialização completa
+  function init() {
+    buildGallery();               // carrega as imagens online
+    initialRandomStats();        // stats dinâmicos iniciais
+    addClockSimulation();        // pequeno relógio no footer
+    // efeito extra para tornar a home mais imersiva
+    setActivePage('home');
+    // Adicionar nos botões existentes um double-check de atualização de imagens (caso queiram recarregar galeria)
+    // Criar um botão secreto? Mas já está bom.
+    // Para tornar os blocos ainda mais dinâmicos: ao clicar em qualquer stat-card, atualiza um valor mock
+    const statCards = document.querySelectorAll('.stat-card');
+    statCards.forEach((card, idx) => {
+      card.addEventListener('click', () => {
+        if(idx === 0) showMessage("👥 Clique no bloco de usuários: métricas atualizadas periodicamente.", false);
+        else if(idx === 1) showMessage("💰 Receita: crescimento de 12% no último trimestre.", false);
+        else showMessage("📋 Tarefas pendentes: prioridade alta em 3 itens.", false);
+      });
+    });
+    // Notificar se o localStorage tiver alguma informação legal
+    showMessage("✨ Bem-vindo ao AdminFlow • Sistema pronto para gestão dinâmica", false);
+  }
+
+  // Chamada inicial com efeito cascata
+  init();
+</script>
+</body>
+</html>
